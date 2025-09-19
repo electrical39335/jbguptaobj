@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Random Page - JB Gupta PDF</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 20px;
+    }
+    canvas {
+      border: 1px solid #ccc;
+      margin-top: 20px;
+      max-width: 100%;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 8px;
+      border: none;
+      background: #4CAF50;
+      color: white;
+    }
+    button:hover {
+      background: #45a049;
+    }
+  </style>
+</head>
+<body>
+  <h2>JB Gupta PDF - Random Page Viewer</h2>
+  <button onclick="showRandomPage()">Show Random Page</button>
+  <br>
+  <canvas id="pdf-canvas"></canvas>
+
+  <script>
+    let pdfDoc = null;
+    const canvas = document.getElementById("pdf-canvas");
+    const ctx = canvas.getContext("2d");
+
+    // Load your PDF file
+    // Option 1 (recommended): put jbgupta.pdf in same folder as index.html
+    const url = "jbgupta.pdf";
+
+    // Option 2 (try absolute path if needed)
+    // const url = "file:///F:/GATE/BOOKS/JB.Gupta%20Objective-%20By%20EasyEngineering.net.pdf";
+
+    // Load PDF
+    pdfjsLib.getDocument(url).promise.then(function(pdf) {
+      pdfDoc = pdf;
+      console.log("PDF loaded with", pdf.numPages, "pages");
+    });
+
+    function showRandomPage() {
+      if (!pdfDoc) {
+        alert("PDF not loaded yet!");
+        return;
+      }
+      const randomPage = Math.floor(Math.random() * pdfDoc.numPages) + 1;
+      console.log("Showing page:", randomPage);
+
+      pdfDoc.getPage(randomPage).then(function(page) {
+        const viewport = page.getViewport({ scale: 4 });
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+
+        const renderContext = {
+          canvasContext: ctx,
+          viewport: viewport
+        };
+        page.render(renderContext);
+      });
+    }
+  </script>
+</body>
+</html>
